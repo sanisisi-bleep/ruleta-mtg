@@ -1,5 +1,6 @@
 {
   "name": "ruleta-mtg",
+  "description": "Ruleta interactiva para elegir el tema polemico semanal de Magic: The Gathering.",
   "private": true,
   "version": "0.1.0",
   "type": "module",
