@@ -3,7 +3,8 @@ import { useReducedMotion } from 'framer-motion'
 import { RotateCcw, Sparkles, Volume2 } from 'lucide-react'
 import PrizeWheel from './PrizeWheel.jsx'
 import { useWheelSpin } from './useWheelSpin.js'
-import sendaiClip from './assets/sendai-domain.mp4'
+import sendaiMp4 from './assets/sendai-domain.mp4'
+import sendaiWebm from './assets/sendai-domain.webm'
 import sendaiSubtitles from './assets/sendai-domain.es.vtt?url&no-inline'
 
 const PARTICIPANTS = [
@@ -73,7 +74,7 @@ function BeefSpin({ attacker, participants, onAttackerSelected, reducedMotion })
 
 export default function TwitterBeef({ title }) {
   const [attacker, setAttacker] = useState(null)
-  const [autoplayBlocked, setAutoplayBlocked] = useState(false)
+  const [playbackIssue, setPlaybackIssue] = useState(null)
   const sectionRef = useRef(null)
   const videoRef = useRef(null)
   const reducedMotion = useReducedMotion()
@@ -91,8 +92,10 @@ export default function TwitterBeef({ title }) {
     if (reducedMotion) return
 
     let active = true
-    videoRef.current.play().catch(() => {
-      if (active) setAutoplayBlocked(true)
+    videoRef.current.play().catch((error) => {
+      if (active && error.name !== 'AbortError') {
+        setPlaybackIssue(error.name === 'NotAllowedError' ? 'blocked' : 'unavailable')
+      }
     })
 
     return () => { active = false }
@@ -101,7 +104,12 @@ export default function TwitterBeef({ title }) {
   function playWithSound() {
     const video = videoRef.current
     video.muted = false
-    void video.play().catch(() => {})
+    if (playbackIssue === 'unavailable') video.load()
+    void video.play().catch((error) => {
+      if (error.name !== 'AbortError') {
+        setPlaybackIssue(error.name === 'NotAllowedError' ? 'blocked' : 'unavailable')
+      }
+    })
   }
 
   return (
@@ -110,20 +118,34 @@ export default function TwitterBeef({ title }) {
         <video
           ref={videoRef}
           className="beef-video"
-          src={sendaiClip}
           playsInline
           controls
           preload="metadata"
-          onPlaying={() => setAutoplayBlocked(false)}
+          onPlaying={() => setPlaybackIssue(null)}
+          onError={() => setPlaybackIssue('unavailable')}
           aria-label="Escena de la triple expansión de dominio de Jujutsu Kaisen"
         >
+          <source src={sendaiWebm} type='video/webm; codecs="vp9, opus"' />
+          <source
+            src={sendaiMp4}
+            type="video/mp4"
+            onError={() => setPlaybackIssue('unavailable')}
+          />
           <track kind="subtitles" label="Español" srcLang="es" src={sendaiSubtitles} default />
         </video>
-        {autoplayBlocked && (
-          <button className="primary-button beef-play" type="button" onClick={playWithSound}>
-            <Volume2 size={18} aria-hidden="true" />
-            Reproducir con sonido
-          </button>
+        {playbackIssue && (
+          <div className="beef-play">
+            {playbackIssue === 'unavailable' && <p role="status">No se ha podido cargar el vídeo.</p>}
+            <button className="primary-button" type="button" onClick={playWithSound}>
+              <Volume2 size={18} aria-hidden="true" />
+              {playbackIssue === 'blocked' ? 'Reproducir con sonido' : 'Reintentar vídeo'}
+            </button>
+            {playbackIssue === 'unavailable' && (
+              <a href="https://www.youtube.com/watch?v=3ownaMctvAo&t=18s" target="_blank" rel="noreferrer">
+                Ver en YouTube
+              </a>
+            )}
+          </div>
         )}
         <div className="beef-title-wrap">
           <h2 id="beef-title">{title}</h2>
