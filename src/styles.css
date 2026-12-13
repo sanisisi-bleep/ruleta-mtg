@@ -87,6 +87,122 @@ button {
   justify-content: space-between;
 }
 
+.twitter-beef {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, 100%);
+  margin-top: clamp(32px, 6vw, 72px);
+  scroll-margin-top: 20px;
+}
+
+.twitter-beef:focus {
+  outline: none;
+}
+
+.beef-intro {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #fff4;
+  border-radius: 12px;
+  background: linear-gradient(112deg, #123f67 33%, #691a43 33% 66%, #1d4421 66%);
+}
+
+.beef-video,
+.beef-title-wrap,
+.beef-play {
+  grid-area: 1 / 1;
+}
+
+.beef-video {
+  display: block;
+  width: 100%;
+  height: clamp(213px, 47vw, 580px);
+  object-fit: cover;
+}
+
+.beef-play {
+  z-index: 1;
+  place-self: center;
+  max-width: 90%;
+}
+
+.beef-title-wrap {
+  align-self: start;
+  padding: clamp(16px, 3vw, 36px);
+  background: linear-gradient(#0b0815eb, transparent);
+  pointer-events: none;
+}
+
+.beef-title-wrap h2 {
+  max-width: 16ch;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.7rem, 5vw, 4.1rem);
+  font-weight: 900;
+  line-height: 0.96;
+  text-shadow: 0 2px 6px #000, 0 5px 25px #000;
+  animation: beef-title-reveal 0.6s ease-out both;
+}
+
+.beef-round {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+  padding: clamp(28px, 6vw, 60px) 0 20px;
+}
+
+.beef-round-copy h3 {
+  margin: 0 0 12px;
+  font-size: clamp(1.65rem, 4vw, 3rem);
+  line-height: 1.08;
+}
+
+.beef-result {
+  margin-bottom: 20px;
+  color: #fff;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  line-height: 1.3;
+}
+
+.beef-result:empty {
+  margin: 0;
+}
+
+.beef-result strong {
+  color: #ffd166;
+  overflow-wrap: anywhere;
+}
+
+.beef-round-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.beef-back {
+  color: #dfd7f0;
+  text-underline-offset: 3px;
+}
+
+.beef-round .wheel-stage {
+  width: min(100%, 390px);
+}
+
+@keyframes beef-title-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .intro {
   display: grid;
   width: 100%;
@@ -521,7 +637,8 @@ h1 {
     place-items: start center;
   }
 
-  .content-panel {
+  .content-panel,
+  .beef-round {
     grid-template-columns: 1fr;
   }
 
@@ -578,5 +695,17 @@ h1 {
 
   .wheel-html-label-text-long {
     font-size: 0.52rem;
+  }
+
+  .beef-round .wheel-html-label-text {
+    padding: 3px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beef-title-wrap h2,
+  .wheel-idle,
+  .wheel-rim {
+    animation: none;
   }
 }
